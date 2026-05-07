@@ -10,6 +10,10 @@ import { Segregation } from './pages/Segregation';
 import { Personnel } from './pages/Personnel';
 import { Announcements } from './pages/Announcements';
 import { Reports } from './pages/Reports';
+import { UserManagement } from './pages/UserManagement';
+import { AssignedTasks } from './pages/AssignedTasks';
+import { PersonnelInfo } from './pages/PersonnelInfo';
+import { AuditLogs } from './pages/AuditLogs';
 
 import { Login } from './pages/Login';
 import { Signup } from './pages/Signup';
@@ -40,6 +44,10 @@ function ProtectedRoutes() {
         <Route path="/personnel" element={<Personnel />} />
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/user-management" element={<UserManagement />} />
+        <Route path="/assigned-tasks" element={<AssignedTasks />} />
+        <Route path="/personnel-info" element={<PersonnelInfo />} />
+        <Route path="/audit-logs" element={<AuditLogs />} />
         <Route path="/request" element={<Request />} />
         <Route path="/requests" element={<Requests />} />
         <Route path="/waste-collection" element={<WasteCollection />} />

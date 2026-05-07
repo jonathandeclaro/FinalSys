@@ -14,6 +14,7 @@ export function Login() {
   const handleRoleChange = (newRole: Role) => {
     setRole(newRole);
     if (newRole === 'Super Admin') setEmail('superadmin@trashtalk.ph');
+    if (newRole === 'Admin') setEmail('admin@trashtalk.ph');
     if (newRole === 'Personnel') setEmail('personnel@trashtalk.ph');
     if (newRole === 'Resident') setEmail('juan@trashtalk.ph');
   };
@@ -50,15 +51,22 @@ export function Login() {
             )}
             <div>
               <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.375rem' }}>Select Role</label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', padding: '0.25rem', backgroundColor: 'var(--light-bg)', borderRadius: '0.5rem' }}>
-                {(['Super Admin', 'Personnel', 'Resident'] as Role[]).map((r) => (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.5rem' }}>
+                {(['Super Admin', 'Admin', 'Personnel', 'Resident'] as Role[]).map((r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => handleRoleChange(r)}
                     style={{
-                      padding: '0.375rem', fontSize: '0.75rem', fontWeight: '500', borderRadius: '0.375rem', transition: 'all 0.2s',
-                      backgroundColor: role === r ? 'white' : 'transparent', color: role === r ? '#111827' : '#6b7280', boxShadow: role === r ? '0 1px 2px 0 rgba(0, 0, 0, 0.05)' : 'none'
+                      padding: '0.5rem',
+                      fontSize: '0.875rem',
+                      fontWeight: '500',
+                      borderRadius: '0.375rem',
+                      border: role === r ? '2px solid #065f46' : '1px solid #d1d5db',
+                      backgroundColor: role === r ? '#f0fdf4' : '#ffffff',
+                      color: role === r ? '#065f46' : '#374151',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s'
                     }}
                   >
                     {r}

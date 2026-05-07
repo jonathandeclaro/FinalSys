@@ -14,7 +14,9 @@ import {
   X,
   LogOut,
   Truck,
-  Home } from
+  Home,
+  CheckCircle,
+  FileCheck } from
 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 interface SidebarProps {
@@ -30,6 +32,12 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
     icon: LayoutDashboard,
     label: 'Dashboard',
     roles: ['Super Admin', 'Personnel']
+  },
+  {
+    path: '/user-management',
+    icon: Users,
+    label: 'User Management',
+    roles: ['Super Admin', 'Admin']
   },
   {
     path: '/',
@@ -56,6 +64,18 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
     roles: ['Personnel']
   },
   {
+    path: '/assigned-tasks',
+    icon: CheckCircle,
+    label: 'Assigned Tasks',
+    roles: ['Personnel']
+  },
+  {
+    path: '/personnel-info',
+    icon: HardHat,
+    label: 'Personnel Information',
+    roles: ['Personnel']
+  },
+  {
     path: '/dumping',
     icon: AlertTriangle,
     label: 'Illegal Dumping',
@@ -65,7 +85,7 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
     path: '/violations',
     icon: Scale,
     label: 'Violations',
-    roles: ['Super Admin', 'Personnel']
+    roles: ['Super Admin', 'Admin']
   },
   {
     path: '/segregation',
@@ -77,19 +97,25 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
     path: '/personnel',
     icon: HardHat,
     label: 'Personnel',
-    roles: ['Super Admin']
+    roles: ['Super Admin', 'Admin']
   },
   {
     path: '/announcements',
     icon: Bell,
     label: 'Announcements',
-    roles: ['Super Admin']
+    roles: ['Super Admin', 'Admin']
   },
   {
     path: '/reports',
     icon: FileText,
     label: 'Reports',
-    roles: ['Super Admin', 'Personnel']
+    roles: ['Super Admin', 'Admin']
+  },
+  {
+    path: '/audit-logs',
+    icon: FileCheck,
+    label: 'Audit Logs',
+    roles: ['Super Admin', 'Admin']
   },
   {
     path: '/request',
@@ -97,7 +123,7 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
     label: 'Request Collection',
     roles: ['Resident']
   },
-  {
+    {
     path: '/requests',
     icon: FileText,
     label: 'Manage Requests',
@@ -120,21 +146,45 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
 
   return (
     <>
+      {/* Overlay */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/30 z-50 transition-all duration-300 ease-in-out"
+          onClick={toggleSidebar}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              toggleSidebar();
+            }
+          }}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-[#065F46] text-white z-50 transition-transform duration-300 ease-in-out flex flex-col ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+        className={`fixed top-0 left-0 h-full w-64 bg-[#065F46]/95 backdrop-blur-lg text-white z-[60] transition-transform duration-300 ease-in-out flex flex-col shadow-2xl border-r border-white/10 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside sidebar
+      >
         
-        <div className="p-6 flex items-center justify-between">
+        <div className="p-6 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="bg-white p-2 rounded-lg">
-              <Recycle className="w-6 h-6 text-[#065F46]" />
+            <div className="bg-white/20 backdrop-blur-sm p-2 rounded-lg border border-white/20">
+              <Recycle className="w-6 h-6 text-white" />
             </div>
             <span className="text-xl font-bold tracking-tight">Trashtalk</span>
           </div>
           <button
             onClick={toggleSidebar}
-            className="lg:hidden text-white/80 hover:text-white">
-            
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleSidebar();
+              }
+            }}
+            className="text-white/80 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/50 rounded"
+            aria-label="Close sidebar"
+          >
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -152,7 +202,7 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
               if (window.innerWidth < 1024) toggleSidebar();
             }}
             className={({ isActive }) =>
-            `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${isActive ? 'bg-emerald-800 text-white font-medium shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-800/50 hover:text-white'}`
+            `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 ${isActive ? 'bg-white/20 text-white font-medium shadow-lg backdrop-blur-sm' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white hover:backdrop-blur-sm'}`
             }>
             
               <item.icon className="w-5 h-5" />
@@ -161,8 +211,8 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
           )}
         </nav>
 
-        <div className="p-4 mt-auto border-t border-emerald-800">
-          <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-800/30 mb-2">
+        <div className="p-4 mt-auto border-t border-white/10">
+          <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/10 backdrop-blur-sm mb-2 border border-white/10">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-emerald-700 flex items-center justify-center font-bold text-sm border border-emerald-600">
                 {user ? getInitials(user.name) : 'U'}
@@ -179,7 +229,7 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
           </div>
           <button
             onClick={() => setShowLogoutModal(true)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-emerald-100/80 hover:text-white hover:bg-emerald-800/50 rounded-lg transition-colors">
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200 backdrop-blur-sm border border-white/10">
 
             <LogOut className="w-4 h-4" />
             Sign Out

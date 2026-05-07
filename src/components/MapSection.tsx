@@ -276,7 +276,7 @@ export function MapSection() {
         </span>
       </div>
 
-      <div className="h-96 w-full rounded-lg overflow-hidden relative">
+      <div className="h-96 w-full rounded-lg overflow-hidden relative z-10">
         <MapContainer
           center={center}
           zoom={15}
@@ -333,7 +333,7 @@ export function MapSection() {
 
         {/* Add mode indicator */}
         {isAddingMarker && (
-          <div className="absolute top-4 left-4 bg-blue-500 text-white px-3 py-1 rounded-md text-sm font-medium shadow-lg z-[100]">
+          <div className="absolute top-4 left-4 bg-blue-500 text-white px-3 py-1 rounded-md text-sm font-medium shadow-lg z-20">
             Click on the map to add a pin
           </div>
         )}

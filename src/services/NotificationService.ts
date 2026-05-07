@@ -1,5 +1,6 @@
 import { personnel } from '../data/mockData';
 import { WasteCollectionRequest } from '../contexts/RequestContext';
+import { User } from '../pages/UserManagement';
 
 export interface NotificationResult {
   success: boolean;
@@ -133,6 +134,93 @@ Barangay Waste Management Team
         success: false,
         message: `Failed to notify ${request.userName}`,
         recipient: request.userName,
+        type: 'email'
+      });
+    }
+
+    return results;
+  }
+
+  static async notifyUserApproval(user: User): Promise<NotificationResult[]> {
+    const results: NotificationResult[] = [];
+
+    // Email notification
+    const emailSubject = 'Account Approved - Welcome to TrashTalk!';
+    const emailBody = `
+Dear ${user.firstName} ${user.lastName},
+
+Congratulations! Your account has been approved and activated.
+
+Account Details:
+- Role: ${user.role}
+- Email: ${user.email}
+- Approved Date: ${new Date(user.approvedAt!).toLocaleDateString()}
+
+You can now log in to the TrashTalk system using your registered email and password.
+
+Welcome to our barangay waste management community!
+
+Best regards,
+Barangay Administration Team
+    `.trim();
+
+    // SMS notification
+    const smsMessage = `Your TrashTalk account has been approved! You can now log in as ${user.role}. Welcome to our community!`;
+
+    try {
+      const [emailResult, smsResult] = await Promise.all([
+        this.sendEmail(user.email, emailSubject, emailBody),
+        this.sendSMS(user.phone || `+63${Math.floor(Math.random() * 900000000) + 100000000}`, smsMessage)
+      ]);
+
+      results.push(emailResult, smsResult);
+    } catch (error) {
+      console.error(`Failed to notify user ${user.email}:`, error);
+      results.push({
+        success: false,
+        message: `Failed to notify ${user.email}`,
+        recipient: user.email,
+        type: 'email'
+      });
+    }
+
+    return results;
+  }
+
+  static async notifyUserRejection(user: User): Promise<NotificationResult[]> {
+    const results: NotificationResult[] = [];
+
+    // Email notification
+    const emailSubject = 'Account Registration Update';
+    const emailBody = `
+Dear ${user.firstName} ${user.lastName},
+
+We regret to inform you that your account registration has been reviewed and was not approved at this time.
+
+If you believe this is an error or would like to provide additional information, please contact the barangay administration.
+
+We appreciate your interest in joining our waste management community.
+
+Best regards,
+Barangay Administration Team
+    `.trim();
+
+    // SMS notification
+    const smsMessage = `Your TrashTalk account registration was not approved. Please contact barangay administration for more information.`;
+
+    try {
+      const [emailResult, smsResult] = await Promise.all([
+        this.sendEmail(user.email, emailSubject, emailBody),
+        this.sendSMS(user.phone || `+63${Math.floor(Math.random() * 900000000) + 100000000}`, smsMessage)
+      ]);
+
+      results.push(emailResult, smsResult);
+    } catch (error) {
+      console.error(`Failed to notify user ${user.email}:`, error);
+      results.push({
+        success: false,
+        message: `Failed to notify ${user.email}`,
+        recipient: user.email,
         type: 'email'
       });
     }

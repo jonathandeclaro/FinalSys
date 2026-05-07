@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldAlert, Eye, EyeOff } from 'lucide-react';
 import './login.css';
+import { userService } from '../services/UserService';
 
 export function Signup() {
   const navigate = useNavigate();
@@ -24,12 +25,38 @@ export function Signup() {
   const [error, setError] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 4;
+  const [passwordValidation, setPasswordValidation] = useState({
+    minLength: false,
+    uppercase: false,
+    lowercase: false,
+    number: false,
+    specialChar: false
+  });
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpError, setOtpError] = useState('');
+
+  const validatePassword = (password: string) => {
+    setPasswordValidation({
+      minLength: password.length >= 8,
+      uppercase: /[A-Z]/.test(password),
+      lowercase: /[a-z]/.test(password),
+      number: /\d/.test(password),
+      specialChar: /[!@#$%^&*()_+\-=[\]{};':"|,.<>?]/.test(password)
+    });
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [name]: value
     }));
+
+    // Validate password in real-time
+    if (name === 'password') {
+      validatePassword(value);
+    }
   };
 
   const validateStep = (step: number): boolean => {
@@ -40,11 +67,48 @@ export function Signup() {
         return true; // Phone is optional
       case 3: // Household Information
         return true; // All fields optional
-      case 4: // Account Information
-        return !!(formData.email && formData.password && formData.confirmPassword && formData.password === formData.confirmPassword);
+      case 4: { // Account Information
+        const isPasswordValid = passwordValidation.minLength && passwordValidation.uppercase &&
+                               passwordValidation.lowercase && passwordValidation.number && passwordValidation.specialChar;
+        return !!(formData.email && formData.password && formData.confirmPassword &&
+                 formData.password === formData.confirmPassword && isPasswordValid);
+      }
       default:
         return false;
     }
+  };
+
+  const getStrengthPercentage = () => {
+    const validCount = Object.values(passwordValidation).filter(Boolean).length;
+    return (validCount / 5) * 100;
+  };
+
+  const getStrengthLabel = () => {
+    const percentage = getStrengthPercentage();
+    if (percentage < 40) return 'Weak';
+    if (percentage < 60) return 'Fair';
+    if (percentage < 80) return 'Good';
+    return 'Strong';
+  };
+
+  const getStrengthColor = () => {
+    const percentage = getStrengthPercentage();
+    if (percentage < 40) return '#ef4444'; // Red
+    if (percentage < 60) return '#f59e0b'; // Yellow/Orange
+    if (percentage < 80) return '#3b82f6'; // Blue
+    return '#10b981'; // Green
+  };
+
+  const getUnmetRequirements = () => {
+    const requirements = [
+      { key: 'minLength', text: 'At least 8 characters' },
+      { key: 'uppercase', text: 'One uppercase letter (A-Z)' },
+      { key: 'lowercase', text: 'One lowercase letter (a-z)' },
+      { key: 'number', text: 'One number (0-9)' },
+      { key: 'specialChar', text: 'One special character (!@#$%^&*)' }
+    ];
+
+    return requirements.filter(req => !passwordValidation[req.key as keyof typeof passwordValidation]);
   };
 
   const nextStep = () => {
@@ -70,9 +134,52 @@ export function Signup() {
       return;
     }
     setError('');
-    // For demo purposes, just navigate back to login
-    // In real app, would call signup API
-    navigate('/');
+    setShowOtpModal(true);
+  };
+
+  const handleOtpSubmit = () => {
+    // Validate OTP
+    if (otpCode.length !== 6 || !/^\d+$/.test(otpCode)) {
+      setOtpError('Please enter a valid 6-digit code.');
+      return;
+    }
+
+    // Simulate OTP verification (in real app, this would verify with backend)
+    console.log('OTP verified:', otpCode);
+
+    // Create pending user after OTP verification
+    try {
+      const newUser = userService.addUser({
+        firstName: formData.firstName,
+        middleName: formData.middleName || undefined,
+        lastName: formData.lastName,
+        suffix: formData.suffix || undefined,
+        email: formData.email,
+        phone: formData.phone || undefined,
+        address: formData.address || undefined,
+        barangay: formData.barangay || undefined,
+        householdMembers: formData.householdMembers ? parseInt(formData.householdMembers) : undefined,
+        residenceType: formData.residenceType || undefined
+      });
+
+      console.log('User registration submitted:', newUser);
+      setShowOtpModal(false);
+      // In real app, show success message and redirect to login
+      alert('Registration completed successfully! Your account will be reviewed by administrators.');
+      navigate('/');
+    } catch (error) {
+      setOtpError('Registration failed. Please try again.');
+      console.error('Signup error:', error);
+    }
+  };
+
+  const handleOtpChange = (value: string) => {
+    // Only allow numeric input
+    const numericValue = value.replace(/\D/g, '');
+    if (numericValue.length <= 6) {
+      setOtpCode(numericValue);
+      setOtpError('');
+    }
   };
 
 
@@ -274,6 +381,96 @@ export function Signup() {
                     {showPassword ? <EyeOff style={{ width: '1.25rem', height: '1.25rem' }} /> : <Eye style={{ width: '1.25rem', height: '1.25rem' }} />}
                   </button>
                 </div>
+
+                {/* Password Strength Indicator */}
+                {formData.password && (
+                  <div style={{ marginTop: '0.75rem' }}>
+                    {/* Strength Bar */}
+                    <div style={{ marginBottom: '0.5rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+                        <span style={{ fontSize: '0.875rem', fontWeight: '600', color: '#374151' }}>
+                          Password Strength
+                        </span>
+                        <span style={{
+                          fontSize: '0.8125rem',
+                          fontWeight: '600',
+                          color: getStrengthColor()
+                        }}>
+                          {getStrengthLabel()}
+                        </span>
+                      </div>
+                      <div style={{
+                        width: '100%',
+                        height: '0.5rem',
+                        backgroundColor: '#e2e8f0',
+                        borderRadius: '9999px',
+                        overflow: 'hidden'
+                      }}>
+                        <div style={{
+                          width: `${getStrengthPercentage()}%`,
+                          height: '100%',
+                          backgroundColor: getStrengthColor(),
+                          borderRadius: '9999px',
+                          transition: 'all 0.3s ease-in-out',
+                          transformOrigin: 'left'
+                        }} />
+                      </div>
+                    </div>
+
+                    {/* Remaining Requirements */}
+                    {getUnmetRequirements().length > 0 && (
+                      <div style={{
+                        padding: '0.75rem',
+                        backgroundColor: '#fef2f2',
+                        border: '1px solid #fecaca',
+                        borderRadius: '0.5rem'
+                      }}>
+                        <div style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                          gap: '0.5rem'
+                        }}>
+                          {getUnmetRequirements().map((requirement, index) => (
+                            <div
+                              key={requirement.key}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.5rem',
+                                fontSize: '0.8125rem',
+                                color: '#dc2626',
+                                animation: `fadeIn 0.3s ease-out ${index * 0.1}s both`
+                              }}
+                            >
+                              <div style={{
+                                width: '0.75rem',
+                                height: '0.75rem',
+                                borderRadius: '50%',
+                                backgroundColor: '#dc2626',
+                                flexShrink: 0
+                              }} />
+                              <span>{requirement.text}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* CSS Animation */}
+                <style jsx>{`
+                  @keyframes fadeIn {
+                    0% {
+                      opacity: 0;
+                      transform: translateY(5px);
+                    }
+                    100% {
+                      opacity: 1;
+                      transform: translateY(0);
+                    }
+                  }
+                `}</style>
               </div>
 
               <div>
@@ -391,7 +588,7 @@ export function Signup() {
           <div style={{ marginBottom: '1rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
               <span style={{ fontSize: '0.875rem', fontWeight: '500', color: '#374151' }}>Step {currentStep} of {totalSteps}</span>
-              <span style={{ fontSize: '0.875rem', color: '#6b7280' }}>{Math.round((currentStep / totalSteps) * 100)}% Complete</span>
+              <span style={{ fontSize: '0.875rem', color: '#6b7280', marginLeft: '1rem' }}>{Math.round((currentStep / totalSteps) * 100)}% Complete</span>
             </div>
             <div style={{ width: '100%', backgroundColor: '#e5e7eb', borderRadius: '9999px', height: '0.5rem' }}>
               <div style={{ backgroundColor: '#065f46', height: '0.5rem', borderRadius: '9999px', transition: 'width 0.3s ease-in-out', width: `${(currentStep / totalSteps) * 100}%` }}></div>
@@ -451,7 +648,7 @@ export function Signup() {
                     borderRadius: '0.5rem', border: 'none', cursor: 'pointer', transition: 'background-color 0.2s'
                   }}
                 >
-                  Create Account
+                  Verify Email
                 </button>
               )}
             </div>
@@ -462,6 +659,73 @@ export function Signup() {
           </p>
         </div>
       </div>
+
+      {/* OTP Verification Modal */}
+      {showOtpModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full">
+            <div className="p-6">
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                  Verify Your Email
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  We've sent a 6-digit verification code to <strong>{formData.email}</strong>
+                </p>
+              </div>
+
+              {otpError && (
+                <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
+                  <p className="text-sm text-red-600 dark:text-red-400">{otpError}</p>
+                </div>
+              )}
+
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 text-center">
+                  Enter Verification Code
+                </label>
+                <input
+                  type="text"
+                  value={otpCode}
+                  onChange={(e) => handleOtpChange(e.target.value)}
+                  placeholder="000000"
+                  maxLength={6}
+                  className="w-full text-center text-2xl font-mono tracking-widest border-2 border-gray-300 dark:border-gray-600 rounded-lg px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
+                  autoFocus
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-2">
+                  Enter the 6-digit code sent to your email
+                </p>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowOtpModal(false);
+                    setOtpCode('');
+                    setOtpError('');
+                  }}
+                  className="flex-1 px-4 py-2 text-gray-600 dark:text-gray-400 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleOtpSubmit}
+                  disabled={otpCode.length !== 6}
+                  className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-md transition-colors"
+                >
+                  Create Account
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
