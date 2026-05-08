@@ -14,7 +14,7 @@ interface ChatMessage {
 const WASTE_RESPONSES = {
   'what is waste segregation': 'Waste segregation is the process of separating waste into different categories like biodegradable, non-biodegradable, recyclable, and hazardous waste. This helps in proper waste management and recycling.',
   'how to segregate waste': 'Separate your waste into: 1) Biodegradable (food waste, plants) 2) Non-biodegradable (plastics, metals) 3) Recyclable materials 4) Hazardous waste (batteries, chemicals). Use different colored bins if available.',
-  'waste collection schedule': 'Waste collection varies by zone. Check your local barangay office or the Collection Schedule page in the app for your area\'s schedule.',
+  'waste collection schedule': 'Waste collection varies by barangay. Check your local barangay office or the Collection Schedule page in the app for your area\'s schedule.',
   'what is illegal dumping': 'Illegal dumping refers to disposing of waste in unauthorized locations like streets, rivers, or public spaces. This is prohibited and can result in fines.',
   'how to report illegal dumping': 'You can report illegal dumping through the Illegal Dumping section in the app, or contact your local barangay office directly.',
   'what are the penalties': 'Penalties for waste violations include fines ranging from ₱200-₱1,000 depending on the severity. Repeat offenses may result in higher penalties.',
@@ -28,7 +28,7 @@ const NAVIGATION_RESPONSES = {
   'how to use the app': 'Welcome to TrashTalk! Use the sidebar to navigate between different sections. Each section has specific functions for waste management.',
   'where is dashboard': 'The Dashboard is the main page showing an overview of waste management statistics, collection trends, and recent activities.',
   'household information': 'The Household Info page shows your household details, waste collection history, and allows you to submit waste collection requests.',
-  'waste collection': 'The Waste Collection page is for personnel to manage and track waste collection activities in their assigned zones.',
+  'waste collection': 'The Waste Collection page is for personnel to manage and track waste collection activities in their assigned barangays.',
   'assigned tasks': 'The Assigned Tasks page shows all tasks assigned to you as personnel, with options to update status and track progress.',
   'personnel information': 'The Personnel Information page displays your profile, employment details, and allows you to update your information.',
   'illegal dumping': 'The Illegal Dumping page allows you to report and track illegal waste disposal incidents in your area.',

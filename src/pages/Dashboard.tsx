@@ -29,7 +29,7 @@ import {
 'recharts';
 import {
   stats,
-  complianceByZone,
+  complianceByBarangay,
   dumpingReports,
   collectionTrends,
   wasteComposition,
@@ -213,14 +213,18 @@ export function Dashboard() {
           <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-6">
             Segregation Compliance by Zone
           </h3>
-          <div className="h-72">
+          <div className="h-[400px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={complianceByZone}
+                data={complianceByBarangay}
                 layout="vertical"
                 margin={{
-                  left: 10
-                }}>
+                  left: 80,
+                  right: 30,
+                  top: 10,
+                  bottom: 10
+                }}
+                barCategoryGap="5%">
                 
                 <CartesianGrid
                   strokeDasharray="3 3"
@@ -233,7 +237,7 @@ export function Dashboard() {
                   axisLine={false}
                   tickLine={false}
                   tick={{
-                    fontSize: 12,
+                    fontSize: 11,
                     fill: textColor
                   }} />
                 
@@ -242,17 +246,31 @@ export function Dashboard() {
                   type="category"
                   axisLine={false}
                   tickLine={false}
-                  tick={{
-                    fontSize: 12,
-                    fill: isDark ? '#D1D5DB' : '#374151',
-                    fontWeight: 500
-                  }} />
+                  width={70}
+                  tick={(props) => {
+                    const { x, y, payload } = props;
+                    const name = payload.value.length > 15 ? payload.value.substring(0, 15) + '...' : payload.value;
+                    return (
+                        <text
+                          x={x - 5}
+                          y={y}
+                          textAnchor="end"
+                          fill={isDark ? '#D1D5DB' : '#374151'}
+                          fontSize={9}
+                          fontWeight={500}
+                        >
+                          {name}
+                        </text>
+                    );
+                  }}
+                  interval={0} />
                 
                 <Tooltip
                   cursor={{
                     fill: isDark ? '#374151' : '#F3F4F6'
                   }}
                   formatter={(value) => [`${value}%`, 'Compliance Rate']}
+                  labelFormatter={(label) => label.length > 15 ? label.substring(0, 15) + '...' : label}
                   contentStyle={{
                     backgroundColor: tooltipBg,
                     borderRadius: '8px',
@@ -268,9 +286,9 @@ export function Dashboard() {
                   dataKey="rate"
                   fill="#065F46"
                   radius={[0, 4, 4, 0]}
-                  barSize={24}>
+                  barSize={28}>
                   
-                  {complianceByZone.map((entry, index) =>
+                  {complianceByBarangay.map((entry, index) =>
                   <Cell
                     key={`cell-${index}`}
                     fill={

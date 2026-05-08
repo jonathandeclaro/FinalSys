@@ -197,13 +197,13 @@ class AuditLogger {
         actionType: 'WASTE_COLLECTION_CREATED',
         resourceType: 'WASTE_COLLECTION',
         resourceId: 'wc_001',
-        resourceName: 'Zone 1 Collection - May 7, 2024',
+        resourceName: 'Bacong Collection - May 7, 2024',
         ipAddress: '192.168.1.101',
         userAgent: 'Mozilla/5.0 (Android 11; Mobile)',
         details: {
-          description: 'Created waste collection schedule for Zone 1, biodegradable waste collection',
+          description: 'Created waste collection schedule for Bacong, biodegradable waste collection',
           afterState: {
-            zone: 'Zone 1',
+            zone: 'Barangay 1',
             wasteType: 'Biodegradable',
             scheduledDate: '2024-05-07T08:00:00.000Z',
             status: 'Scheduled'
@@ -336,7 +336,7 @@ class AuditLogger {
             barangay: 'Bacong',
             members: 4,
             contact: '+63 912 345 6789',
-            zone: 'Zone 1',
+            zone: 'Bacong',
             status: 'Compliant'
           },
           metadata: { registrationSource: 'Walk-in', documentsVerified: true }

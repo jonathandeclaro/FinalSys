@@ -23,6 +23,7 @@ export function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 4;
   const [passwordValidation, setPasswordValidation] = useState({
@@ -32,9 +33,106 @@ export function Signup() {
     number: false,
     specialChar: false
   });
+  const [confirmPasswordMatch, setConfirmPasswordMatch] = useState<boolean | null>(null);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [otpError, setOtpError] = useState('');
+  const [dropdownState, setDropdownState] = useState({
+    isOpen: false,
+    searchTerm: '',
+    highlightedIndex: -1,
+    shouldOpenUpward: false
+  });
+
+  const barangayOptions = [
+    'Bacong',
+    'Barangay I (Poblacion)',
+    'Barangay II (Poblacion)',
+    'Barangay III (Poblacion)',
+    'Barangay IV (Poblacion)',
+    'Dibalo',
+    'Dibayabay',
+    'Dibut',
+    'Dikapinisan',
+    'Dimanayat',
+    'Diteki',
+    'Ditumabo',
+    'L. Pimentel',
+    'Nonong Senior',
+    'Real',
+    'San Isidro',
+    'San Jose',
+    'Zarah'
+  ];
+
+  const filteredBarangays = barangayOptions.filter(barangay =>
+    barangay.toLowerCase().includes(dropdownState.searchTerm.toLowerCase())
+  );
+
+  const toggleDropdown = () => {
+    if (!dropdownState.isOpen) {
+      setDropdownState(prev => ({ ...prev, isOpen: true, shouldOpenUpward: false, highlightedIndex: -1 }));
+    } else {
+      setDropdownState({ isOpen: false, searchTerm: '', highlightedIndex: -1, shouldOpenUpward: false });
+    }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const searchTerm = e.target.value;
+    setDropdownState(prev => ({ ...prev, searchTerm, highlightedIndex: -1 }));
+  };
+
+  const selectBarangay = (barangay: string) => {
+    setFormData({ ...formData, barangay });
+    setDropdownState({ isOpen: false, searchTerm: '', highlightedIndex: -1, shouldOpenUpward: false });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!dropdownState.isOpen) return;
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setDropdownState(prev => ({
+          ...prev,
+          highlightedIndex: prev.highlightedIndex < filteredBarangays.length - 1 ? prev.highlightedIndex + 1 : 0
+        }));
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        setDropdownState(prev => ({
+          ...prev,
+          highlightedIndex: prev.highlightedIndex > 0 ? prev.highlightedIndex - 1 : filteredBarangays.length - 1
+        }));
+        break;
+      case 'Enter':
+        e.preventDefault();
+        if (dropdownState.highlightedIndex >= 0 && filteredBarangays[dropdownState.highlightedIndex]) {
+          selectBarangay(filteredBarangays[dropdownState.highlightedIndex]);
+        }
+        break;
+      case 'Escape':
+        e.preventDefault();
+        setDropdownState({ isOpen: false, searchTerm: '', highlightedIndex: -1, shouldOpenUpward: false });
+        break;
+    }
+  };
+
+  const handleOutsideClick = React.useCallback((e: MouseEvent) => {
+    if (dropdownState.isOpen) {
+      const target = e.target as Element;
+      if (!target.closest('[data-dropdown]')) {
+        setDropdownState({ isOpen: false, searchTerm: '', highlightedIndex: -1, shouldOpenUpward: false });
+      }
+    }
+  }, [dropdownState.isOpen]);
+
+  React.useEffect(() => {
+    if (dropdownState.isOpen) {
+      document.addEventListener('mousedown', handleOutsideClick);
+      return () => document.removeEventListener('mousedown', handleOutsideClick);
+    }
+  }, [dropdownState.isOpen, handleOutsideClick]);
 
   const validatePassword = (password: string) => {
     setPasswordValidation({
@@ -56,6 +154,24 @@ export function Signup() {
     // Validate password in real-time
     if (name === 'password') {
       validatePassword(value);
+      // Also check confirm password match when password changes
+      if (formData.confirmPassword) {
+        setConfirmPasswordMatch(value === formData.confirmPassword);
+      }
+    }
+
+    // Check confirm password match when confirm password changes
+    if (name === 'confirmPassword') {
+      setConfirmPasswordMatch(value === formData.password);
+    }
+
+    // Validate phone number
+    if (name === 'phone') {
+      if (value && !/^\d{11}$/.test(value)) {
+        setPhoneError('Phone Number must be an 11-digit number.');
+      } else {
+        setPhoneError('');
+      }
     }
   };
 
@@ -64,14 +180,15 @@ export function Signup() {
       case 1: // Personal Information
         return !!(formData.firstName && formData.lastName);
       case 2: // Contact Information
-        return true; // Phone is optional
+        return phoneError === ''; // Phone must be valid if provided
       case 3: // Household Information
         return true; // All fields optional
       case 4: { // Account Information
         const isPasswordValid = passwordValidation.minLength && passwordValidation.uppercase &&
                                passwordValidation.lowercase && passwordValidation.number && passwordValidation.specialChar;
+        const passwordsMatch = formData.password === formData.confirmPassword;
         return !!(formData.email && formData.password && formData.confirmPassword &&
-                 formData.password === formData.confirmPassword && isPasswordValid);
+                 passwordsMatch && isPasswordValid);
       }
       default:
         return false;
@@ -257,6 +374,11 @@ export function Signup() {
               onChange={handleChange}
               placeholder="+63 912 345 6789"
             />
+            {phoneError && (
+              <div style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: '#dc2626' }}>
+                {phoneError}
+              </div>
+            )}
           </div>
         );
       case 3:
@@ -275,35 +397,120 @@ export function Signup() {
               />
             </div>
 
-            <div>
+            <div style={{ position: 'relative' }} data-dropdown>
               <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.25rem' }}>
                 Barangay
               </label>
-              <select
-                name="barangay"
-                value={formData.barangay}
-                onChange={handleChange}
+              <div
+                data-dropdown="trigger"
+                onClick={toggleDropdown}
+                style={{
+                  width: '100%',
+                  padding: '8px 16px',
+                  border: '1px solid black',
+                  backgroundColor: '#f0f0f0',
+                  borderRadius: '30px',
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between'
+                }}
               >
-                <option value="">Select Barangay</option>
-                <option value="Bacong">Bacong</option>
-                <option value="Barangay I">Barangay I</option>
-                <option value="Barangay II">Barangay II</option>
-                <option value="Barangay III">Barangay III</option>
-                <option value="Barangay IV">Barangay IV</option>
-                <option value="Dibalo">Dibalo</option>
-                <option value="Dibayabay">Dibayabay</option>
-                <option value="Dibut">Dibut</option>
-                <option value="Dikapinisan">Dikapinisan</option>
-                <option value="Dimanayat">Dimanayat</option>
-                <option value="Diteki">Diteki</option>
-                <option value="Ditumabo">Ditumabo</option>
-                <option value="L. Pimentel">L. Pimentel</option>
-                <option value="Nonong Senior">Nonong Senior</option>
-                <option value="Real">Real</option>
-                <option value="San Isidro">San Isidro</option>
-                <option value="San Jose">San Jose</option>
-                <option value="Zarah">Zarah</option>
-              </select>
+                <span style={{ color: formData.barangay ? '#374151' : '#9ca3af' }}>
+                  {formData.barangay || 'Select Barangay'}
+                </span>
+                <svg
+                  style={{
+                    width: '1rem',
+                    height: '1rem',
+                    color: '#9ca3af',
+                    transition: 'transform 0.2s',
+                    transform: dropdownState.isOpen ? 'rotate(180deg)' : 'rotate(0deg)'
+                  }}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+
+              {dropdownState.isOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    zIndex: 50,
+                    backgroundColor: 'white',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '0.5rem',
+                    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    top: dropdownState.shouldOpenUpward ? 'auto' : '100%',
+                    bottom: dropdownState.shouldOpenUpward ? '100%' : 'auto',
+                    marginTop: dropdownState.shouldOpenUpward ? '0' : '0.25rem',
+                    marginBottom: dropdownState.shouldOpenUpward ? '0.25rem' : '0'
+                  }}
+                >
+                  <div style={{ padding: '0.5rem', borderBottom: '1px solid #e5e7eb' }}>
+                    <input
+                      type="text"
+                      placeholder="Search barangays..."
+                      value={dropdownState.searchTerm}
+                      onChange={handleSearchChange}
+                      onKeyDown={handleKeyDown}
+                      style={{
+                        width: '100%',
+                        padding: '0.5rem 0.75rem',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '0.375rem',
+                        fontSize: '0.875rem',
+                        backgroundColor: 'white',
+                        color: '#374151',
+                        outline: 'none'
+                      }}
+                      autoFocus
+                    />
+                  </div>
+
+                  <div style={{
+                    maxHeight: '220px',
+                    overflowY: 'auto',
+                    scrollbarWidth: 'thin',
+                    scrollbarColor: '#d1d5db transparent'
+                  }}>
+                    {filteredBarangays.length > 0 ? (
+                      filteredBarangays.map((barangay, index) => (
+                        <div
+                          key={barangay}
+                          onClick={() => selectBarangay(barangay)}
+                          style={{
+                            padding: '0.5rem 0.75rem',
+                            cursor: 'pointer',
+                            transition: 'background-color 0.15s ease-in-out',
+                            backgroundColor: index === dropdownState.highlightedIndex ? '#f0fdf4' : 'transparent',
+                            color: index === dropdownState.highlightedIndex ? '#065f46' : '#374151'
+                          }}
+                          onMouseEnter={() => setDropdownState(prev => ({ ...prev, highlightedIndex: index }))}
+                          onMouseLeave={() => setDropdownState(prev => ({ ...prev, highlightedIndex: -1 }))}
+                        >
+                          {barangay}
+                        </div>
+                      ))
+                    ) : (
+                      <div style={{
+                        padding: '1rem',
+                        textAlign: 'center',
+                        color: '#9ca3af',
+                        fontSize: '0.875rem'
+                      }}>
+                        No barangay found
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>
@@ -485,8 +692,47 @@ export function Signup() {
                     onChange={handleChange}
                     placeholder="••••••••"
                     required
-                    style={{ width: '100%', padding: '8px 40px 8px 16px', border: '1px solid black', backgroundColor: '#f0f0f0', borderRadius: '30px', fontSize: '0.8rem' }}
+                    style={{
+                      width: '100%',
+                      padding: '8px 70px 8px 16px',
+                      border: confirmPasswordMatch === null ? '1px solid black' :
+                             confirmPasswordMatch ? '2px solid #10b981' : '2px solid #ef4444',
+                      backgroundColor: '#f0f0f0',
+                      borderRadius: '30px',
+                      fontSize: '0.8rem',
+                      transition: 'border-color 0.2s ease-in-out'
+                    }}
                   />
+
+                  {/* Validation Icon */}
+                  {formData.confirmPassword && confirmPasswordMatch !== null && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        right: '45px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                        borderRadius: '50%',
+                        backgroundColor: confirmPasswordMatch ? '#10b981' : '#ef4444'
+                      }}
+                    >
+                      {confirmPasswordMatch ? (
+                        <svg style={{ width: '12px', height: '12px', color: 'white' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : (
+                        <svg style={{ width: '12px', height: '12px', color: 'white' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      )}
+                    </div>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
@@ -497,6 +743,20 @@ export function Signup() {
                     {showConfirmPassword ? <EyeOff style={{ width: '1.25rem', height: '1.25rem' }} /> : <Eye style={{ width: '1.25rem', height: '1.25rem' }} />}
                   </button>
                 </div>
+
+                {/* Validation Message */}
+                {formData.confirmPassword && confirmPasswordMatch !== null && (
+                  <div style={{
+                    marginTop: '0.25rem',
+                    fontSize: '0.75rem',
+                    color: confirmPasswordMatch ? '#10b981' : '#ef4444',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.25rem'
+                  }}>
+                    <span>{confirmPasswordMatch ? '✓ Passwords match' : '✗ Passwords do not match'}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -42,7 +42,7 @@ export function PersonnelInfo() {
     phone: '+63 912 345 6789',
     address: '123 Personnel Street, Barangay Center',
     barangay: 'Barangay San Jose',
-    zone: 'Zone 1 & 2',
+    zone: 'Bacong & Barangay I (Poblacion)',
     employeeId: 'EMP-2023-001',
     position: 'Waste Collection Personnel',
     department: 'Environmental Services',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Recycle, TrendingUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { complianceByZone } from '../data/mockData';
+import { complianceByBarangay } from '../data/mockData';
 export function Segregation() {
   return (
     <div className="space-y-6">
@@ -91,25 +91,21 @@ export function Segregation() {
               </h2>
             </div>
             <div className="p-6 space-y-6">
-              {complianceByZone.map((zone) =>
-              <div key={zone.name}>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">
-                      {zone.name}
-                    </span>
-                    <span
-                    className={`text-sm font-bold ${zone.rate < 80 ? 'text-red-600 dark:text-red-400' : zone.rate < 90 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                    
-                      {zone.rate}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-2.5">
-                    <div
-                    className={`h-2.5 rounded-full ${zone.rate < 80 ? 'bg-red-500' : zone.rate < 90 ? 'bg-amber-500' : 'bg-[#065F46] dark:bg-emerald-500'}`}
-                    style={{
-                      width: `${zone.rate}%`
-                    }}>
-                  </div>
+              {complianceByBarangay.map((barangay) =>
+              <div key={barangay.name}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-gray-900 dark:text-white">
+                    {barangay.name}
+                  </span>
+                  <span className={`text-sm font-bold ${barangay.rate < 80 ? 'text-red-600 dark:text-red-400' : barangay.rate < 90 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                    {barangay.rate}%
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                  <div
+                    className={`h-2.5 rounded-full ${barangay.rate < 80 ? 'bg-red-500' : barangay.rate < 90 ? 'bg-amber-500' : 'bg-[#065F46] dark:bg-emerald-500'}`}
+                    style={{ width: `${barangay.rate}%` }}
+                  ></div>
                   </div>
                 </div>
               )}

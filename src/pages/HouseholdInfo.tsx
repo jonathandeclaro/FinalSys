@@ -9,7 +9,9 @@ import {
   Calendar,
   Mail,
   User as UserIcon,
-  Home
+  Home,
+  Camera,
+  Upload
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
@@ -22,6 +24,7 @@ interface FamilyMember {
   gender: 'Male' | 'Female' | 'Other';
   contact?: string;
   dateAdded: string;
+  photo?: string;
 }
 
 interface HouseholdDetails {
@@ -77,7 +80,7 @@ export function HouseholdInfo() {
   // Household details state
   const [householdDetails, setHouseholdDetails] = useState<HouseholdDetails>({
     address: 'Sitio Kawayan, Barangay Sample',
-    zone: 'Zone 1',
+    zone: 'Bacong',
     contact: '0917-123-4567',
     email: user?.email || 'juan@trashtalk.ph',
     registrationDate: 'January 15, 2023'
@@ -91,7 +94,9 @@ export function HouseholdInfo() {
     relationship: '',
     age: '',
     gender: 'Male' as 'Male' | 'Female' | 'Other',
-    contact: ''
+    contact: '',
+    photo: null as File | null,
+    photoPreview: ''
   });
   const [householdFormData, setHouseholdFormData] = useState<HouseholdDetails>(householdDetails);
 
@@ -121,6 +126,21 @@ export function HouseholdInfo() {
     }));
   };
 
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setFormData(prev => ({
+          ...prev,
+          photo: file,
+          photoPreview: e.target?.result as string
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -134,7 +154,8 @@ export function HouseholdInfo() {
       age: parseInt(formData.age),
       gender: formData.gender,
       contact: formData.contact || undefined,
-      dateAdded: new Date().toISOString().split('T')[0]
+      dateAdded: new Date().toISOString().split('T')[0],
+      photo: formData.photoPreview || undefined
     };
 
     if (editingMember) {
@@ -161,7 +182,9 @@ export function HouseholdInfo() {
       relationship: '',
       age: '',
       gender: 'Male',
-      contact: ''
+      contact: '',
+      photo: null,
+      photoPreview: ''
     });
     setShowAddModal(false);
     setEditingMember(null);
@@ -174,7 +197,9 @@ export function HouseholdInfo() {
       relationship: member.relationship,
       age: member.age.toString(),
       gender: member.gender,
-      contact: member.contact || ''
+      contact: member.contact || '',
+      photo: null,
+      photoPreview: member.photo || ''
     });
     setShowAddModal(true);
   };
@@ -193,7 +218,9 @@ export function HouseholdInfo() {
       relationship: '',
       age: '',
       gender: 'Male',
-      contact: ''
+      contact: '',
+      photo: null,
+      photoPreview: ''
     });
   };
 
@@ -323,13 +350,21 @@ export function HouseholdInfo() {
                     animate={{ opacity: 1, y: 0 }}
                     className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-100 dark:border-gray-600"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-white ${
-                        member.gender === 'Male' ? 'bg-blue-500' :
-                        member.gender === 'Female' ? 'bg-pink-500' : 'bg-purple-500'
-                      }`}>
-                        {member.name.charAt(0).toUpperCase()}
-                      </div>
+                     <div className="flex items-center gap-4">
+                       {member.photo ? (
+                         <img
+                           src={member.photo}
+                           alt={`${member.name} profile`}
+                           className="w-12 h-12 rounded-full object-cover border-2 border-gray-300 dark:border-gray-600"
+                         />
+                       ) : (
+                         <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-white ${
+                           member.gender === 'Male' ? 'bg-blue-500' :
+                           member.gender === 'Female' ? 'bg-pink-500' : 'bg-purple-500'
+                         }`}>
+                           {member.name.charAt(0).toUpperCase()}
+                         </div>
+                       )}
                       <div>
                         <h3 className="font-semibold text-gray-900 dark:text-white">
                           {member.name}
@@ -529,19 +564,75 @@ export function HouseholdInfo() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Contact Number
-                </label>
-                <input
-                  type="tel"
-                  name="contact"
-                  value={formData.contact}
-                  onChange={handleInputChange}
-                  placeholder="0917-123-4567"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#065F46] focus:border-[#065F46]"
-                />
-              </div>
+               <div>
+                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                   Contact Number
+                 </label>
+                 <input
+                   type="tel"
+                   name="contact"
+                   value={formData.contact}
+                   onChange={handleInputChange}
+                   placeholder="0917-123-4567"
+                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#065F46] focus:border-[#065F46]"
+                 />
+               </div>
+
+               <div>
+                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                   Profile Photo
+                 </label>
+                 <div className="space-y-3">
+                   {/* Photo Preview */}
+                   {formData.photoPreview && (
+                     <div className="flex justify-center">
+                       <div className="relative">
+                         <img
+                           src={formData.photoPreview}
+                           alt="Profile preview"
+                           className="w-24 h-24 rounded-full object-cover border-2 border-gray-300 dark:border-gray-600"
+                         />
+                         <button
+                           type="button"
+                           onClick={() => setFormData(prev => ({ ...prev, photo: null, photoPreview: '' }))}
+                           className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600 transition-colors"
+                         >
+                           ×
+                         </button>
+                       </div>
+                     </div>
+                   )}
+
+                   {/* File Upload */}
+                   <div className="relative">
+                     <input
+                       type="file"
+                       accept="image/*"
+                       onChange={handlePhotoChange}
+                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                       id="photo-upload"
+                     />
+                     <label
+                       htmlFor="photo-upload"
+                       className="flex items-center justify-center w-full px-4 py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer"
+                     >
+                       <div className="flex items-center gap-3">
+                         {formData.photoPreview ? (
+                           <Camera className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                         ) : (
+                           <Upload className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                         )}
+                         <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                           {formData.photoPreview ? 'Change Photo' : 'Upload Photo'}
+                         </span>
+                       </div>
+                     </label>
+                   </div>
+                   <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                     Supported formats: JPG, PNG, GIF. Max size: 5MB
+                   </p>
+                 </div>
+               </div>
 
               <div className="flex gap-3 pt-4">
                 <button

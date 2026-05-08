@@ -23,14 +23,36 @@ export const wasteComposition = [
 { name: 'Residual', value: 20, color: '#F59E0B' },
 { name: 'Special/Hazardous', value: 5, color: '#EF4444' }];
 
+export const personnelStatuses = [
+  'Active',
+  'Inactive',
+  'On Leave',
+  'Terminated',
+  'Suspended'
+] as const;
 
-export const complianceByZone = [
-{ name: 'Zone 1', rate: 92 },
-{ name: 'Zone 2', rate: 88 },
-{ name: 'Zone 3', rate: 75 },
-{ name: 'Zone 4', rate: 95 },
-{ name: 'Zone 5', rate: 82 },
-{ name: 'Zone 6', rate: 68 }];
+export type PersonnelStatus = typeof personnelStatuses[number];
+
+
+export const complianceByBarangay = [
+{ name: 'Bacong', rate: 92 },
+{ name: 'Barangay I (Poblacion)', rate: 88 },
+{ name: 'Barangay II (Poblacion)', rate: 75 },
+{ name: 'Barangay III (Poblacion)', rate: 95 },
+{ name: 'Barangay IV (Poblacion)', rate: 82 },
+{ name: 'Dibalo', rate: 68 },
+{ name: 'Dibayabay', rate: 78 },
+{ name: 'Dibut', rate: 85 },
+{ name: 'Dikapinisan', rate: 91 },
+{ name: 'Dimanayat', rate: 76 },
+{ name: 'Diteki', rate: 83 },
+{ name: 'Ditumabo', rate: 79 },
+{ name: 'L. Pimentel', rate: 87 },
+{ name: 'Nonong Senior', rate: 94 },
+{ name: 'Real', rate: 81 },
+{ name: 'San Isidro', rate: 89 },
+{ name: 'San Jose', rate: 73 },
+{ name: 'Zarah', rate: 86 }];
 
 
 export const dumpingTrends = [
@@ -45,7 +67,7 @@ export const households = [
   id: 'HH-001',
   head: 'Juan Dela Cruz',
   address: 'Sitio Kawayan',
-  zone: 'Zone 1',
+  zone: 'Bacong',
   members: 4,
   contact: '0917-123-4567',
   status: 'Compliant',
@@ -55,7 +77,7 @@ export const households = [
   id: 'HH-002',
   head: 'Maria Santos',
   address: 'Purok 2, Rizal St.',
-  zone: 'Zone 2',
+  zone: 'Barangay I (Poblacion)',
   members: 6,
   contact: '0918-987-6543',
   status: 'Warning',
@@ -65,7 +87,7 @@ export const households = [
   id: 'HH-003',
   head: 'Pedro Penduko',
   address: 'Sitio Mabuhay',
-  zone: 'Zone 3',
+  zone: 'Barangay II (Poblacion)',
   members: 3,
   contact: '0919-111-2222',
   status: 'Violator',
@@ -75,7 +97,7 @@ export const households = [
   id: 'HH-004',
   head: 'Elena Reyes',
   address: 'Purok 4, Bonifacio',
-  zone: 'Zone 4',
+  zone: 'Barangay III (Poblacion)',
   members: 5,
   contact: '0920-333-4444',
   status: 'Compliant',
@@ -85,7 +107,7 @@ export const households = [
   id: 'HH-005',
   head: 'Ricardo Dalisay',
   address: 'Sitio Kawayan',
-  zone: 'Zone 1',
+  zone: 'Barangay IV (Poblacion)',
   members: 2,
   contact: '0921-555-6666',
   status: 'Compliant',
@@ -95,7 +117,7 @@ export const households = [
   id: 'HH-006',
   head: 'Carmen Rosales',
   address: 'Purok 1, Mabini',
-  zone: 'Zone 5',
+  zone: 'Dibalo',
   members: 7,
   contact: '0922-777-8888',
   status: 'Warning',
@@ -105,7 +127,7 @@ export const households = [
   id: 'HH-007',
   head: 'Jose Rizal',
   address: 'Sitio Ilaya',
-  zone: 'Zone 6',
+  zone: 'Dibayabay',
   members: 4,
   contact: '0923-999-0000',
   status: 'Violator',
@@ -115,7 +137,7 @@ export const households = [
   id: 'HH-008',
   head: 'Andres Bonifacio',
   address: 'Purok 3, Luna',
-  zone: 'Zone 2',
+  zone: 'Dibut',
   members: 5,
   contact: '0917-222-3333',
   status: 'Compliant',
@@ -125,7 +147,7 @@ export const households = [
   id: 'HH-009',
   head: 'Gabriela Silang',
   address: 'Sitio Ibaba',
-  zone: 'Zone 3',
+  zone: 'Dikapinisan',
   members: 3,
   contact: '0918-444-5555',
   status: 'Compliant',
@@ -135,7 +157,7 @@ export const households = [
   id: 'HH-010',
   head: 'Apolinario Mabini',
   address: 'Purok 5, Quezon',
-  zone: 'Zone 4',
+  zone: 'Dimanayat',
   members: 6,
   contact: '0919-666-7777',
   status: 'Warning',
@@ -200,47 +222,57 @@ export const violations = [
 {
   id: 'V-001',
   violator: 'Pedro Penduko',
+  address: 'Purok 2, Bacong, San Luis, Aurora',
   type: 'Open Burning',
   date: '2023-10-15',
   fine: 500,
   status: 'Unpaid',
-  repeat: true
+  repeat: true,
+  proof: null
 },
 {
   id: 'V-002',
   violator: 'Jose Rizal',
+  address: 'Sitio Balite, Dibayabay, San Luis, Aurora',
   type: 'Improper Segregation',
   date: '2023-10-18',
   fine: 300,
   status: 'Paid',
-  repeat: false
+  repeat: false,
+  proof: 'https://via.placeholder.com/400x300/065F46/white?text=Payment+Proof'
 },
 {
   id: 'V-003',
   violator: 'Maria Clara',
+  address: 'Purok 5, San Isidro, San Luis, Aurora',
   type: 'Littering',
   date: '2023-10-20',
   fine: 200,
   status: 'Unpaid',
-  repeat: false
+  repeat: false,
+  proof: null
 },
 {
   id: 'V-004',
   violator: 'Antonio Luna',
+  address: 'Sitio Malinis, San Jose, San Luis, Aurora',
   type: 'Illegal Dumping',
   date: '2023-10-22',
   fine: 1000,
   status: 'Unpaid',
-  repeat: true
+  repeat: true,
+  proof: null
 },
 {
   id: 'V-005',
   violator: 'Emilio Aguinaldo',
+  address: 'Purok 3, Nonong Senior, San Luis, Aurora',
   type: 'Improper Segregation',
   date: '2023-10-24',
   fine: 300,
   status: 'Paid',
-  repeat: false
+  repeat: false,
+  proof: 'https://via.placeholder.com/400x300/065F46/white?text=Payment+Proof'
 }];
 
 
@@ -249,41 +281,51 @@ export const personnel = [
   id: 'P-01',
   name: 'Roberto Gomez',
   role: 'Collector',
-  zone: 'Zone 1 & 2',
-  status: 'Active',
-  tasks: 45
+  zone: 'Bacong & Barangay I (Poblacion)',
+  status: 'Active' as PersonnelStatus,
+  tasks: 45,
+  phone: '+63 917 123 4567',
+  email: 'roberto.gomez@sanluis.gov.ph'
 },
 {
   id: 'P-02',
   name: 'Eduardo Manalo',
   role: 'Tanod',
-  zone: 'Zone 3',
-  status: 'Active',
-  tasks: 12
+  zone: 'Barangay II (Poblacion)',
+  status: 'Active' as PersonnelStatus,
+  tasks: 12,
+  phone: '+63 918 234 5678',
+  email: 'eduardo.manalo@sanluis.gov.ph'
 },
 {
   id: 'P-03',
   name: 'Luisito Cruz',
   role: 'Collector',
-  zone: 'Zone 4 & 5',
-  status: 'On Leave',
-  tasks: 38
+  zone: 'Barangay III (Poblacion) & Barangay IV (Poblacion)',
+  status: 'On Leave' as PersonnelStatus,
+  tasks: 38,
+  phone: '+63 919 345 6789',
+  email: 'luisito.cruz@sanluis.gov.ph'
 },
 {
   id: 'P-04',
   name: 'Fernando Poe',
   role: 'Tanod',
-  zone: 'Zone 6',
-  status: 'Active',
-  tasks: 15
+  zone: 'Dibalo',
+  status: 'Active' as PersonnelStatus,
+  tasks: 15,
+  phone: '+63 920 456 7890',
+  email: 'fernando.poe@sanluis.gov.ph'
 },
 {
   id: 'P-05',
   name: 'Cardo Dalisay',
   role: 'Tanod / Driver',
-  zone: 'All Zones',
-  status: 'Active',
-  tasks: 50
+  zone: 'All Barangays',
+  status: 'Active' as PersonnelStatus,
+  tasks: 50,
+  phone: '+63 921 567 8901',
+  email: 'cardo.dalisay@sanluis.gov.ph'
 }];
 
 
@@ -294,15 +336,24 @@ export const announcements = [
   date: '2023-10-25',
   type: 'Urgent',
   content:
-  'Starting next week, garbage collectors will not pick up unsegregated waste. Please ensure proper segregation.'
+  'Starting next week, garbage collectors will not pick up unsegregated waste. Please ensure proper segregation.',
+  category: 'Segregation',
+  targetZones: ['Bacong', 'Barangay I (Poblacion)', 'Barangay II (Poblacion)', 'Barangay III (Poblacion)', 'Barangay IV (Poblacion)', 'Dibalo'],
+  effectiveDate: '2023-10-30',
+  expirationDate: '2023-12-31',
+  priority: 'High'
 },
 {
   id: 2,
-  title: 'Schedule Change for Zone 3',
+  title: 'Schedule Change for Barangay II (Poblacion)',
   date: '2023-10-22',
   type: 'Normal',
   content:
-  'Collection for Zone 3 is moved from Tuesday morning to Wednesday afternoon due to truck maintenance.'
+  'Collection for Barangay II (Poblacion) is moved from Tuesday morning to Wednesday afternoon due to truck maintenance.',
+  category: 'Waste Collection',
+  targetZones: ['Barangay II (Poblacion)'],
+  effectiveDate: '2023-10-23',
+  priority: 'Medium'
 },
 {
   id: 3,
@@ -310,44 +361,48 @@ export const announcements = [
   date: '2023-10-15',
   type: 'Info',
   content:
-  'Join us this Saturday for the monthly coastal and creek clean-up drive. Assembly at the Barangay Hall.'
+  'Join us this Saturday for the monthly coastal and creek clean-up drive. Assembly at the Barangay Hall.',
+  category: 'Education & Awareness',
+  targetZones: ['Bacong', 'Barangay I (Poblacion)', 'Barangay II (Poblacion)', 'Barangay III (Poblacion)', 'Barangay IV (Poblacion)', 'Dibalo'],
+  effectiveDate: '2023-10-21',
+  priority: 'Low'
 }];
 
 
 export const schedules = [
 {
   day: 'Monday',
-  zone: 'Zone 1 & 2',
+  zone: 'Bacong & Barangay I (Poblacion)',
   type: 'Biodegradable',
   color: 'bg-green-100 text-green-800 border-green-200'
 },
 {
   day: 'Tuesday',
-  zone: 'Zone 3 & 4',
+  zone: 'Barangay II (Poblacion) & Barangay III (Poblacion)',
   type: 'Biodegradable',
   color: 'bg-green-100 text-green-800 border-green-200'
 },
 {
   day: 'Wednesday',
-  zone: 'Zone 1 & 2',
+  zone: 'Barangay IV (Poblacion) & Dibalo',
   type: 'Non-Biodegradable',
   color: 'bg-blue-100 text-blue-800 border-blue-200'
 },
 {
   day: 'Thursday',
-  zone: 'Zone 3 & 4',
+  zone: 'Dibayabay & Dibut',
   type: 'Non-Biodegradable',
   color: 'bg-blue-100 text-blue-800 border-blue-200'
 },
 {
   day: 'Friday',
-  zone: 'Zone 5 & 6',
+  zone: 'Dikapinisan & Dimanayat',
   type: 'All Types',
   color: 'bg-purple-100 text-purple-800 border-purple-200'
 },
 {
   day: 'Saturday',
-  zone: 'All Zones',
+  zone: 'All Barangays',
   type: 'Residual / Special',
   color: 'bg-orange-100 text-orange-800 border-orange-200'
 },

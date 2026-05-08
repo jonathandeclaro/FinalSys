@@ -3,6 +3,7 @@ import { Eye, Check, X, Filter } from 'lucide-react';
 import { NotificationService } from '../services/NotificationService';
 import { userService } from '../services/UserService';
 import { auditLogger, getCurrentUserContext } from '../services/AuditLogger';
+import { useAuth } from '../contexts/AuthContext';
 
 // Define user types and interfaces
 export type UserStatus = 'Pending' | 'Approved' | 'Rejected';
@@ -41,6 +42,7 @@ interface AuditLogEntry {
 }
 
 export function UserManagement() {
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>(userService.getUsers());
   const [filteredUsers, setFilteredUsers] = useState<User[]>(users);
   const [statusFilter, setStatusFilter] = useState<UserStatus | 'All'>('All');
@@ -49,6 +51,8 @@ export function UserManagement() {
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [assignedRole, setAssignedRole] = useState<UserRole>('Resident');
   const [auditLog, setAuditLog] = useState<AuditLogEntry[]>([]);
+
+  const canAssignAdminRole = currentUser?.role === 'Super Admin';
 
   // Filter users based on status and role
   useEffect(() => {
@@ -73,7 +77,7 @@ export function UserManagement() {
 
   const handleReview = (user: User) => {
     setSelectedUser(user);
-    setAssignedRole('Resident'); // Default role
+    setAssignedRole(canAssignAdminRole ? 'Admin' : 'Resident'); // Default role based on permissions
     setShowReviewModal(true);
   };
 
@@ -439,17 +443,26 @@ export function UserManagement() {
 
               <div className="mb-6">
                 <h3 className="font-medium text-gray-900 dark:text-gray-100 mb-2">Assign Role</h3>
+                {!canAssignAdminRole && (
+                  <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md">
+                    <p className="text-sm text-blue-800 dark:text-blue-200">
+                      <strong>Note:</strong> As an Admin, you can only assign Personnel and Resident roles. Only Super Admin can assign Admin roles.
+                    </p>
+                  </div>
+                )}
                 <div className="space-y-2">
-                  <label className="flex items-center text-gray-700 dark:text-gray-300">
-                    <input
-                      type="radio"
-                      value="Admin"
-                      checked={assignedRole === 'Admin'}
-                      onChange={(e) => setAssignedRole(e.target.value as UserRole)}
-                      className="mr-2 text-green-600 focus:ring-green-500 dark:focus:ring-green-400"
-                    />
-                    <span className="text-sm">Admin - Administrative access with full system permissions</span>
-                  </label>
+                  {canAssignAdminRole && (
+                    <label className="flex items-center text-gray-700 dark:text-gray-300">
+                      <input
+                        type="radio"
+                        value="Admin"
+                        checked={assignedRole === 'Admin'}
+                        onChange={(e) => setAssignedRole(e.target.value as UserRole)}
+                        className="mr-2 text-green-600 focus:ring-green-500 dark:focus:ring-green-400"
+                      />
+                      <span className="text-sm">Admin - Administrative access with full system permissions</span>
+                    </label>
+                  )}
                   <label className="flex items-center text-gray-700 dark:text-gray-300">
                     <input
                       type="radio"

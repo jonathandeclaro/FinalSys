@@ -103,7 +103,7 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
     path: '/announcements',
     icon: Bell,
     label: 'Announcements',
-    roles: ['Super Admin', 'Admin']
+    roles: ['Super Admin', 'Admin', 'Personnel', 'Resident']
   },
   {
     path: '/reports',
@@ -127,7 +127,7 @@ export function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
     path: '/requests',
     icon: FileText,
     label: 'Manage Requests',
-    roles: ['Super Admin']
+    roles: ['Super Admin', 'Admin']
   }];
 
   // Filter nav items based on user role

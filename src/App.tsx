@@ -24,10 +24,18 @@ import { WasteCollection } from './pages/WasteCollection';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { RequestProvider } from './contexts/RequestContext';
-function ProtectedRoutes() {
+
+function AppRoutes() {
   const { isAuthenticated, user } = useAuth();
+
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return (
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
   }
 
   const isResident = user?.role === 'Resident';
@@ -51,29 +59,29 @@ function ProtectedRoutes() {
         <Route path="/request" element={<Request />} />
         <Route path="/requests" element={<Requests />} />
         <Route path="/waste-collection" element={<WasteCollection />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
+        <Route path="/signup" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </Layout>);
-
+    </Layout>
+  );
 }
+
 export function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <RequestProvider>
-           <BrowserRouter
-             future={{
-               v7_startTransition: true,
-               v7_relativeSplatPath: true
-             }}
-           >
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/*" element={<ProtectedRoutes />} />
-          </Routes>
+          <BrowserRouter
+            future={{
+              v7_startTransition: true,
+              v7_relativeSplatPath: true
+            }}
+          >
+            <AppRoutes />
           </BrowserRouter>
         </RequestProvider>
       </AuthProvider>
-    </ThemeProvider>);
+    </ThemeProvider>
+  );
 }
